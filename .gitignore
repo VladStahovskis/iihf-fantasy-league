@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tools/
+
+.DS_Store
+gemini-code-1798271179773.md
+gemini-code-1798271200393.md
