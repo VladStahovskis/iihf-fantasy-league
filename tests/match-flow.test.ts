@@ -408,3 +408,36 @@ it('enters Sudden Death Overtime when tied after 2 periods and crowns winner on 
   expect(finished.winner).toBe('right')
   expect(onEnd).toHaveBeenCalledWith({ winner: 'right', score: { left: 1, right: 2 }, overtime: true })
 })
+
+it('helps forward shots score more often in Kid Mode while keeping Arcade beatable', () => {
+  function goals(difficulty: MatchState['difficulty']) {
+    const s = liveMatch({ difficulty })
+    let count = 0
+    for (const x of [100, 220, 310]) {
+      for (const y of [-90, -45, 0, 45, 90]) {
+        const player = { ...s.skaters[0], position: { x, y } }
+        const shot = advanceMatch({
+          ...s,
+          skaters: [player, s.skaters[1], s.skaters[2], s.skaters[3]],
+          puck: { ...s.puck, position: blade(player), owner: 0, lastTouchSide: 'left' },
+        }, { action: 'shoot' })
+        count += stepMany(shot, 32).score.left
+      }
+    }
+    return count
+  }
+  const arcade = goals('arcade')
+  expect(arcade).toBeGreaterThan(0)
+  expect(goals('kid')).toBeGreaterThan(arcade)
+})
+
+it('gives younger players extra reach without extending opponent pickup range', () => {
+  for (const difficulty of ['kid', 'arcade'] as const) {
+    const s = liveMatch({ difficulty })
+    const nearby = (x: number) => advanceMatch({
+      ...s, puck: { ...s.puck, position: { x, y: 0 }, releaseTicks: 0 },
+    }).puck.owner
+    expect(nearby(-16)).toBe(difficulty === 'kid' ? 0 : null)
+    expect(nearby(16)).toBeNull()
+  }
+})

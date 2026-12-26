@@ -208,7 +208,7 @@ function boot() {
     })
   }
 
-  const readInput = controls(
+  const controlsState = controls(
     () => {
       if (screen === 'tutorial') tutorialState = buildTutorial()
       else if (screen === 'match') matchState = buildMatch()
@@ -222,7 +222,7 @@ function boot() {
 
   const advance = createLoop(() => {
     tick++
-    const input = readInput()
+    const input = controlsState.read()
     const pushing = Boolean(input.move && length(input.move) > 0.15)
 
     if (screen === 'title') {
@@ -246,9 +246,43 @@ function boot() {
   })
 
   let previous = performance.now()
+  const pauseDialog = document.querySelector<HTMLDialogElement>('#pause-dialog')!
+  const pauseButton = document.querySelector<HTMLButtonElement>('#pause')!
+  let mutedBeforePause = false
+
+  function togglePause() {
+    if (screen === 'title') return
+    controlsState.clear()
+    if (pauseDialog.open) {
+      pauseDialog.close()
+      pauseButton.blur()
+      audio.setMuted(mutedBeforePause)
+      previous = performance.now()
+    } else {
+      mutedBeforePause = audio.isMuted()
+      audio.setMuted(true)
+      pauseDialog.showModal()
+    }
+  }
+
+  pauseButton.onclick = togglePause
+  document.querySelector<HTMLButtonElement>('#resume')!.onclick = togglePause
+  pauseDialog.oncancel = event => {
+    event.preventDefault()
+    togglePause()
+  }
+  window.addEventListener('keydown', event => {
+    if (screen === 'title' || event.metaKey || event.ctrlKey || event.altKey) return
+    const toggle = event.code === 'Escape' || event.code === 'KeyP'
+    if (toggle || pauseDialog.open) event.stopImmediatePropagation()
+    if (toggle) {
+      event.preventDefault()
+      if (!event.repeat) togglePause()
+    }
+  }, true)
 
   function frame(now: number) {
-    advance(now - previous)
+    if (!pauseDialog.open) advance(now - previous)
     previous = now
     const width = Math.round(canvas.clientWidth * devicePixelRatio)
     const height = Math.round(canvas.clientHeight * devicePixelRatio)

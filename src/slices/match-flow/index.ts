@@ -32,6 +32,7 @@ import {
   constrainSkater,
   detectGoal,
   goalieHomeX,
+  goalLineX,
   resolveEntityCollisions,
 } from './rink-goals'
 import {
@@ -421,7 +422,17 @@ export function advanceMatch(
       const position = blade(skaters[owner])
       const sideState = ownerSide === 'left' ? left : right
       const isSuper = sideState.combo === 3
-      let velocity = scale(skaters[owner].facing, shotSpeed)
+      const kid = state.difficulty === 'kid'
+      const facing = skaters[owner].facing
+      const assisted = ownerSide === 'left' && state.aiMode === 'active' &&
+        position.x >= (kid ? 65 : 160) && position.x < goalLineX - 20 &&
+        Math.abs(position.y) <= (kid ? 160 : 90) && facing.x > 0
+      const corner = { x: goalLineX, y: right.goalie.y >= 0 ? -21 : 21 }
+      const aim = normalize(subtract(corner, position))
+      // Preserve deliberate shots away from the net and manual tutorial aiming.
+      const aligned = facing.x * aim.x + facing.y * aim.y
+      let velocity = scale(assisted && aligned >= (kid ? 0.4 : 0.83) ? aim : facing, shotSpeed)
+      if (kid && ownerSide === 'right') velocity = scale(velocity, 0.7)
 
       if (isSuper) {
         if (sideState.team === 'fire') velocity = scale(velocity, blazeMultiplier)
@@ -611,12 +622,13 @@ export function advanceMatch(
     let pickedOwner: SkaterId | null = null
 
     if (!puck.releaseTicks) {
-      let bestDist = pickupRadius
+      let bestDist = Infinity
       const candidates: readonly SkaterId[] = isPassive ? [0, 1] : [0, 1, 2, 3]
       for (const id of candidates) {
         if (stripStunTicks[id] > 0) continue
         const dist = length(subtract(skaters[id].position, bounded.position))
-        if (dist <= bestDist) {
+        const bonus = !isPassive && id === active ? (state.difficulty === 'kid' ? 18 : 6) : 0
+        if (dist <= pickupRadius + bonus && dist <= bestDist) {
           bestDist = dist
           pickedOwner = id
         }

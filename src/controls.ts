@@ -21,12 +21,16 @@ export function controls(reset: () => void, onGesture?: () => void) {
     knob.style.transform = ''
   }
 
-  function restart() {
-    onGesture?.()
+  function clear() {
     keys.clear()
     power = false
     action = undefined
     release()
+  }
+
+  function restart() {
+    onGesture?.()
+    clear()
     reset()
   }
 
@@ -48,12 +52,7 @@ export function controls(reset: () => void, onGesture?: () => void) {
     if (e.code === 'KeyR') restart()
   })
   window.addEventListener('keyup', e => keys.delete(e.code))
-  window.addEventListener('blur', () => {
-    keys.clear()
-    power = false
-    action = undefined
-    release()
-  })
+  window.addEventListener('blur', clear)
 
   function steer(e: PointerEvent) {
     if (pointer !== e.pointerId) return
@@ -85,7 +84,7 @@ export function controls(reset: () => void, onGesture?: () => void) {
   }
 
   const held = (a: string, b: string) => Number(keys.has(a) || keys.has(b))
-  return (): PracticeInput => {
+  function read(): PracticeInput {
     if (isTitleScreen()) {
       power = false
       action = undefined
@@ -98,4 +97,5 @@ export function controls(reset: () => void, onGesture?: () => void) {
     action = undefined
     return input
   }
+  return { read, clear }
 }

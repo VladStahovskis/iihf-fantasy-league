@@ -18,6 +18,8 @@ To edit or rebuild the game, use Node.js 24 and npm. Run `npm ci` in the project
 
 Run `npm test` and `npm run build` after changes. Commit the regenerated `dist/index.html` alongside game changes to keep offline downloads up to date.
 
+Kid Mode is selected by default. Skate toward the right net and shoot from the attacking half for help aiming. Arcade Mode offers faster opponents and less aim assistance.
+
 ## Controls
 
 | Action | Keyboard |
@@ -26,6 +28,7 @@ Run `npm test` and `npm run build` after changes. Commit the regenerated `dist/i
 | Pass or switch skater | Z or J |
 | Shoot or poke check | X or K |
 | Tactical power | Space or L |
+| Pause or resume | Esc or P |
 | Restart | R |
 
 Complete three passes to charge a super shot. Touch devices use the on-screen joystick and buttons.

@@ -22,32 +22,32 @@ type DifficultyProfile = Readonly<{
 
 export const difficultyProfiles: Readonly<Record<Difficulty, DifficultyProfile>> = {
   kid: {
-    decisionCadence: 18,
-    moveThrottle: 0.72,
-    minHoldTicks: 46,
+    decisionCadence: 30,
+    moveThrottle: 0.46,
+    minHoldTicks: 80,
     shootX: -235,
-    pokeDistance: 27,
+    pokeDistance: 18,
     passDesireComboMax: 1,
     usePowers: false,
-    opponentGoalieSpeed: 2.2,
+    opponentGoalieSpeed: 0.85,
     playerGoalieSpeed: 3.5,
-    opponentGoalieReach: 16.5,
-    playerGoalieReach: 20.5,
+    opponentGoalieReach: 12,
+    playerGoalieReach: 24,
     goalieLookaheadTicks: 0,
   },
   arcade: {
-    decisionCadence: 6,
-    moveThrottle: 1.0,
-    minHoldTicks: 16,
+    decisionCadence: 12,
+    moveThrottle: 0.8,
+    minHoldTicks: 32,
     shootX: -155,
-    pokeDistance: 36,
+    pokeDistance: 29,
     passDesireComboMax: 3,
     usePowers: true,
-    opponentGoalieSpeed: 3.5,
+    opponentGoalieSpeed: 1.85,
     playerGoalieSpeed: 3.5,
-    opponentGoalieReach: 19.5,
+    opponentGoalieReach: 15,
     playerGoalieReach: 20.5,
-    goalieLookaheadTicks: 7,
+    goalieLookaheadTicks: 3,
   },
 }
 
@@ -212,7 +212,8 @@ export function computeOpponentInputs(state: MatchState): readonly [PracticeInpu
   let primaryAction: PracticeInput['action']
   let primaryPower = false
 
-  if (canDecide) {
+  const protectionTicks = state.difficulty === 'kid' ? 2 * HZ : HZ / 2
+  if (canDecide && (puck.owner === null || state.carrierTicks >= protectionTicks)) {
     const tipDist = length(subtract(puck.position, blade(primary)))
     if (puck.owner !== null && sideOf(puck.owner) === 'left' && tipDist <= profile.pokeDistance && !state.pokeCooldownTicks[primaryId]) {
       primaryMove = scale(normalize(subtract(puck.position, primary.position)), profile.moveThrottle)
@@ -273,12 +274,15 @@ export function stepGoalie(
 
   const predictedY = puck.position.y + (puck.owner === null ? puck.velocity.y * (profile.goalieLookaheadTicks / HZ) : 0)
   const creaseSlideLimit = postHalfHeight - 9
+  // Give young players time to beat the keeper after releasing a shot.
+  const tracking = side === 'right' && !passive && puck.owner === null && puck.velocity.x > 0
+    ? (difficulty === 'kid' ? 0.25 : 0.45) : 1
   const targetY = Math.max(-creaseSlideLimit, Math.min(creaseSlideLimit, predictedY))
 
   const clampStep = (delta: number, limit: number) => Math.max(-limit, Math.min(limit, delta))
   const goalie: Vec2 = {
     x: sideState.goalie.x + clampStep(targetX - sideState.goalie.x, maxSpeed * 0.6),
-    y: sideState.goalie.y + clampStep(targetY - sideState.goalie.y, maxSpeed),
+    y: sideState.goalie.y + clampStep(targetY - sideState.goalie.y, maxSpeed * tracking),
   }
 
   const reach = side === 'left' ? profile.playerGoalieReach : profile.opponentGoalieReach

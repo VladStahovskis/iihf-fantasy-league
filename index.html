@@ -170,6 +170,13 @@
         display: flex; align-items: center; justify-content: flex-end;
         gap: clamp(8px, 2.6vw, 16px); padding: 4px 4vw 10px;
       }
+      #pause-dialog {
+        color: white; text-align: center; padding: 28px 38px; border-radius: 22px;
+        border: 2px solid #7fd8ff; background: #081d3e; box-shadow: 0 16px 48px #02102688;
+      }
+      #pause-dialog::backdrop { background: #021026aa; }
+      #pause-dialog h2 { margin: 0 0 12px; font-size: 30px; font-style: italic; }
+      #pause-dialog p { color: #bdf1ff; }
     </style>
   </head>
   <body data-screen="title">
@@ -197,7 +204,7 @@
           <label>Difficulty
             <select id="title-difficulty" aria-label="Select difficulty">
               <option value="kid">Kid Mode</option>
-              <option value="arcade" selected>Arcade Mode</option>
+              <option value="arcade">Arcade Mode</option>
             </select>
           </label>
         </div>
@@ -210,12 +217,18 @@
       </div>
     </div>
 
+    <dialog id="pause-dialog" aria-labelledby="pause-heading">
+      <h2 id="pause-heading">Game paused</h2>
+      <p>Press Esc or P to keep playing</p>
+      <button id="resume" class="cta secondary" autofocus>Resume</button>
+    </dialog>
     <header>
       <div class="brand">
         <strong>IIHF Fantasy League <span id="mode-label">/ 3v3 Match</span></strong>
         <small>Merry Christmas &amp; Happy New Year!</small>
       </div>
       <div class="toolbar">
+        <button id="pause" type="button">Pause</button>
         <button id="menu-btn" type="button">Title</button>
         <select id="team" aria-label="Player team">
           <option value="fire">Fire Hawks</option>
@@ -227,7 +240,7 @@
         </select>
         <select id="difficulty" aria-label="Difficulty mode">
           <option value="kid">Kid Mode</option>
-          <option value="arcade" selected>Arcade Mode</option>
+          <option value="arcade">Arcade Mode</option>
         </select>
         <button id="skip-drill" type="button">Skip Drill</button>
         <button id="reset" type="button">New Match</button>
@@ -260,6 +273,7 @@
       <div><b>Z / J</b> Pass or switch</div>
       <div><b>X / K</b> Shoot or poke</div>
       <div><b>Space / L</b> Power</div>
+      <div><b>Esc / P</b> Pause</div>
       <div><b>R</b> Restart</div>
     </footer>
 
